@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tola’s Cakes | Luxury Confectionery & Custom Design</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --pink: #F8E1E7;
+            --cream: #FDFBF7;
+            --chocolate: #3D2B1F;
+            --gold: #D4AF37;
+            --white: #ffffff;
+            --transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--cream); color: var(--chocolate); overflow-x: hidden; line-height: 1.6; }
+
+        /* --- Header & Navigation --- */
+        header {
+            background: rgba(253, 251, 247, 0.98);
+            padding: 1rem 8%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo h1 { font-family: 'Playfair Display', serif; color: var(--chocolate); font-size: 1.8rem; font-weight: 700; }
+        .logo span { color: var(--gold); }
+
+        nav ul { display: flex; list-style: none; gap: 2rem; }
+        nav a { text-decoration: none; color: var(--chocolate); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: var(--transition); }
+        nav a:hover { color: var(--gold); }
+
+        .cart-trigger { background: none; border: none; color: var(--chocolate); font-size: 1.4rem; cursor: pointer; position: relative; }
+        #cart-count { position: absolute; top: -8px; right: -12px; background: var(--gold); color: white; font-size: 0.7rem; height: 18px; width: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        /* --- Fullscreen Parallax Hero --- */
+        .hero { height: 100vh; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; color: white; overflow: hidden; }
+        .hero-slideshow { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .slide { position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 2s ease-in-out; transform: scale(1.1); }
+        .slide.active { opacity: 1; transform: scale(1); transition: transform 8s linear, opacity 2s ease-in-out; }
+        .hero-content { background: rgba(0,0,0,0.35); backdrop-filter: blur(5px); padding: 4rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; }
+        .hero h2 { font-family: 'Playfair Display', serif; font-size: 4.5rem; margin-bottom: 1rem; }
+        .hero p { letter-spacing: 5px; text-transform: uppercase; font-weight: 300; }
+
+        /* --- Sections --- */
+        .section-padding { padding: 8rem 8%; }
+        .section-title { text-align: center; font-family: 'Playfair Display', serif; font-size: 3.5rem; margin-bottom: 4rem; }
+        .section-title span { color: var(--gold); font-style: italic; font-weight: 400; }
+
+        /* --- Product Grid --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 3rem; }
+        .product-card { background: var(--white); border-radius: 15px; overflow: hidden; box-shadow: 0 15px 45px rgba(0,0,0,0.03); transition: var(--transition); opacity: 0; transform: translateY(40px); }
+        .product-card.reveal { opacity: 1; transform: translateY(0); }
+        .product-card:hover { transform: translateY(-15px); box-shadow: 0 25px 50px rgba(0,0,0,0.1); }
+        .product-img { width: 100%; height: 320px; object-fit: cover; transition: var(--transition); }
+        .product-card:hover .product-img { transform: scale(1.1); }
+        .product-info { padding: 2rem; text-align: center; }
+        .price { color: var(--gold); font-weight: 700; font-size: 1.3rem; display: block; margin-bottom: 1rem; }
+
+        /* --- Forms & UI --- */
+        .cta-btn { background: var(--gold); color: white; padding: 1.2rem 3rem; text-decoration: none; font-weight: 700; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: 0.3s; }
+        .cta-btn:hover { background: var(--chocolate); transform: translateY(-3px); }
+
+        .custom-order-box { display: grid; grid-template-columns: 1fr 1fr; background: var(--pink); border-radius: 20px; overflow: hidden; }
+        .form-group { margin-bottom: 1.5rem; text-align: left; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 1rem; border: 1px solid #eee; border-radius: 8px; }
+
+        /* --- Cart Sidebar --- */
+        #cart-sidebar { position: fixed; right: -100%; top: 0; width: 400px; height: 100vh; background: var(--white); z-index: 1100; box-shadow: -10px 0 50px rgba(0,0,0,0.1); transition: 0.5s cubic-bezier(0.77,0,0.175,1); padding: 2.5rem; display: flex; flex-direction: column; }
+        #cart-sidebar.open { right: 0; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; border-bottom: 1px solid #f5f5f5; }
+        .rem-btn { background: #fff5f5; color: #e53e3e; border: 1px solid #fed7d7; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.7rem; }
+
+        /* --- Contact & Status --- */
+        .status-tag { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-bottom: 1.5rem; }
+        .open-tag { background: #e6fffa; color: #2c7a7b; }
+        .closed-tag { background: #fff5f5; color: #c53030; }
+
+        .whatsapp-link { position: fixed; bottom: 30px; right: 30px; background: #25D366; color: white; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+
+        @media (max-width: 992px) { .custom-order-box { grid-template-columns: 1fr; } #cart-sidebar { width: 100%; } .hero h2 { font-size: 3rem; } nav ul { display: none; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><h1>Tola’s <span>Cakes</span></h1></div>
+        <nav>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Cakes</a></li>
+                <li><a href="#custom">Custom Orders</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+        <button class="cart-trigger" onclick="toggleCart()">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-count">0</span>
+        </button>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-slideshow">
+            <div class="slide active" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.pexels.com/photos/2144112/pexels-photo-2144112.jpeg?auto=compress&cs=tinysrgb&w=1600')"></div>
+            <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.pexels.com/photos/1070850/pexels-photo-1070850.jpeg?auto=compress&cs=tinysrgb&w=1600')"></div>
+            <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.pexels.com/photos/1721932/pexels-photo-1721932.jpeg?auto=compress&cs=tinysrgb&w=1600')"></div>
+        </div>
+        <div class="hero-content">
+            <h2>Baked with Love</h2>
+            <p>Served with Sweetness</p><br><br>
+            <a href="#products" class="cta-btn">Order Now</a>
+        </div>
+    </section>
+
+    <section class="section-padding" id="products">
+        <h2 class="section-title">The <span>Signature</span> Collection</h2>
+        <div class="product-grid" id="product-list"></div>
+    </section>
+
+    <section class="section-padding" id="custom" style="background: #FDFBF7;">
+        <div class="custom-order-box">
+            <div style="background: url('https://images.pexels.com/photos/4110007/pexels-photo-4110007.jpeg?auto=compress&cs=tinysrgb&w=800') center; background-size: cover; height: 100%;"></div>
+            <div style="padding: 4rem;">
+                <h2 style="font-family:'Playfair Display'; font-size: 2.5rem; margin-bottom: 1rem;">Custom Creations</h2>
+                <p style="margin-bottom: 2rem;">Upload your inspiration and let Tola craft your dream cake.</p>
+                <form onsubmit="event.preventDefault(); alert('Custom Order Request Sent!');">
+                    <div class="form-group"><label>Flavor</label><select><option>Red Velvet</option><option>Chocolate</option><option>Vanilla Bean</option></select></div>
+                    <div class="form-group"><label>Size</label><select><option>6 inch (Mini)</option><option>8 inch (Standard)</option><option>10 inch (Large)</option></select></div>
+                    <div class="form-group"><label>Message on Cake</label><input type="text" placeholder="Happy Birthday Tola!"></div>
+                    <div class="form-group"><label>Reference Image</label><input type="file"></div>
+                    <button class="cta-btn" style="width: 100%;">Inquire Now</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding" id="about" style="text-align: center;">
+        <h2 class="section-title">Our <span>Story</span></h2>
+        <p style="max-width: 800px; margin: 0 auto; font-size: 1.1rem; color: #666;">Tola’s Cakes began in a small home kitchen with a single recipe and a passion for perfection. Today, we are Lagos' premier destination for luxury confectioneries, blending traditional Nigerian warmth with world-class pastry techniques.</p>
+    </section>
+
+    <section class="section-padding" id="contact" style="background: #F4F1EE;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;">
+            <div>
+                <div id="store-status" class="status-tag"></div>
+                <h2 style="font-family:'Playfair Display'; font-size: 2.5rem; margin-bottom: 1.5rem;">Get in Touch</h2>
+                <p><strong>Studio:</strong> Lekki Phase 1, Lagos</p>
+                <p><strong>Hotline:</strong> <a href="tel:+2348102993107" style="color:var(--chocolate); text-decoration: none;">+234 810 299 3107</a></p>
+                <br>
+                <div style="height: 250px; width: 100%; background: #ddd; border: 1px solid var(--gold); border-radius: 12px;">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3964.728551608674!2d3.473182314770201!3d6.428800995348821!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103bf53280e4953f%3A0x8cd9357504369e5d!2sLekki%20Phase%201%2C%20Lagos!5e0!3m2!1sen!2sng!4v1647432000000!5m2!1sen!2sng" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+            <form onsubmit="event.preventDefault(); alert('Inquiry Sent!');">
+                <input type="text" placeholder="Your Name" required style="width:100%; padding:1rem; margin-bottom:1rem; border:1px solid #ddd;">
+                <input type="email" placeholder="Your Email" required style="width:100%; padding:1rem; margin-bottom:1rem; border:1px solid #ddd;">
+                <textarea placeholder="How can we help?" rows="5" style="width:100%; padding:1rem; margin-bottom:1rem; border:1px solid #ddd;"></textarea>
+                <button class="cta-btn" style="width: 100%;">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <div id="cart-sidebar">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+            <h3 style="font-family:'Playfair Display'; font-size: 1.8rem;">Your Basket</h3>
+            <button onclick="toggleCart()" style="background:none; border:none; font-size: 2rem; cursor:pointer;">&times;</button>
+        </div>
+        <div id="cart-items-container" style="flex-grow:1; overflow-y:auto;"></div>
+        <div style="border-top: 1px solid #eee; padding-top: 2rem;">
+            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.2rem; margin-bottom:2rem;">
+                <span>Total</span><span id="cart-total">₦0</span>
+            </div>
+            <button class="cta-btn" style="width:100%;" onclick="checkout()">Checkout on WhatsApp</button>
+        </div>
+    </div>
+
+    <a href="https://wa.me/2348102993107?text=Hello%20Tola's%20Cakes,%20I'd%20like%20to%20place%20an%20order." class="whatsapp-link" target="_blank">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <script>
+        const products = [
+            { id: 1, name: "Red Velvet Bliss", price: 25000, cat: "Signature", img: "https://images.pexels.com/photos/40513/cake-chocolate-cake-red-velvet-cake-dessert-40513.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 2, name: "Dark Chocolate Drip", price: 22000, cat: "Indulgence", img: "https://images.pexels.com/photos/132694/pexels-photo-132694.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 3, name: "Vanilla Bean Dream", price: 18000, cat: "Classic", img: "https://images.pexels.com/photos/1721934/pexels-photo-1721934.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 4, name: "Strawberry Swirl", price: 20000, cat: "Fruity", img: "https://images.pexels.com/photos/2684559/pexels-photo-2684559.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 5, name: "Wedding Elegance", price: 180000, cat: "Premium", img: "https://images.pexels.com/photos/1702373/pexels-photo-1702373.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 6, name: "Assorted Cupcakes", price: 12000, cat: "Minis", img: "https://images.pexels.com/photos/1126359/pexels-photo-1126359.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 7, name: "Caramel Macchiato", price: 28000, cat: "Signature", img: "https://images.pexels.com/photos/2144112/pexels-photo-2144112.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 8, name: "Cookies & Cream", price: 23000, cat: "Indulgence", img: "https://images.pexels.com/photos/1407346/pexels-photo-1407346.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 9, name: "Lemon Zest Cake", price: 19000, cat: "Classic", img: "https://images.pexels.com/photos/1055272/pexels-photo-1055272.jpeg?auto=compress&cs=tinysrgb&w=600" },
+            { id: 10, name: "Royal Gold Cake", price: 45000, cat: "Premium", img: "https://images.pexels.com/photos/2225146/pexels-photo-2225146.jpeg?auto=compress&cs=tinysrgb&w=600" }
+        ];
+
+        const container = document.getElementById('product-list');
+        products.forEach(p => {
+            container.innerHTML += `
+                <div class="product-card">
+                    <img src="${p.img}" class="product-img">
+                    <div class="product-info">
+                        <small style="color:var(--gold); text-transform:uppercase; letter-spacing:1px;">${p.cat}</small>
+                        <h3 style="margin: 0.5rem 0; font-family:'Playfair Display';">${p.name}</h3>
+                        <span class="price">₦${p.price.toLocaleString()}</span>
+                        <button class="cta-btn" style="padding: 0.7rem 1.5rem; font-size:0.8rem;" onclick="addToCart(${p.id})">Add to Basket</button>
+                    </div>
+                </div>`;
+        });
+
+        // Slideshow Logic
+        let cur = 0; const slides = document.querySelectorAll('.slide');
+        setInterval(() => { slides[cur].classList.remove('active'); cur = (cur+1)%slides.length; slides[cur].classList.add('active'); }, 5000);
+
+        // Scroll Reveal
+        const obs = new IntersectionObserver((es) => { es.forEach(e => { if(e.isIntersecting) e.target.classList.add('reveal'); }); }, {threshold: 0.1});
+        document.querySelectorAll('.product-card').forEach(c => obs.observe(c));
+
+        // Cart Logic
+        let cart = [];
+        function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('open'); }
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const inC = cart.find(x => x.id === id);
+            if(inC) inC.qty++; else cart.push({...p, qty: 1});
+            updateUI();
+            if(!document.getElementById('cart-sidebar').classList.contains('open')) toggleCart();
+        }
+        function updateUI() {
+            const list = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total');
+            const countEl = document.getElementById('cart-count');
+            list.innerHTML = ""; let total = 0; let count = 0;
+            cart.forEach(i => {
+                total += (i.price * i.qty); count += i.qty;
+                list.innerHTML += `<div class="cart-item">
+                    <div><strong>${i.name}</strong><br>${i.qty} x ₦${i.price.toLocaleString()}</div>
+                    <button class="rem-btn" onclick="rem(${i.id})">REMOVE</button>
+                </div>`;
+            });
+            totalEl.innerText = `₦${total.toLocaleString()}`; countEl.innerText = count;
+        }
+        function rem(id) { 
+            const idx = cart.findIndex(x => x.id === id);
+            if(cart[idx].qty > 1) cart[idx].qty--; else cart.splice(idx, 1);
+            updateUI(); 
+        }
+        function checkout() {
+            if(cart.length === 0) return alert("Basket is empty!");
+            let msg = "Hello Tola's Cakes, I'd like to order: %0A";
+            cart.forEach(i => msg += `- ${i.qty}x ${i.name}%0A`);
+            msg += `%0ATotal: ₦${document.getElementById('cart-total').innerText.split('₦')[1]}`;
+            window.open(`https://wa.me/2348102993107?text=${msg}`);
+        }
+
+        // Store Status
+        const hr = new Date().getHours();
+        const tag = document.getElementById('store-status');
+        if(hr >= 9 && hr < 18) { tag.innerText = "● Studio Open"; tag.className = "status-tag open-tag"; }
+        else { tag.innerText = "● Studio Closed"; tag.className = "status-tag closed-tag"; }
+    </script>
+</body>
+</html>
